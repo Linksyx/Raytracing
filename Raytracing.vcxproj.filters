@@ -38,5 +38,11 @@
     <ClInclude Include="sphere.h">
       <Filter>Fichiers d%27en-tête\hittable</Filter>
     </ClInclude>
+    <ClInclude Include="hittable_list.h">
+      <Filter>Fichiers d%27en-tête\hittable</Filter>
+    </ClInclude>
+    <ClInclude Include="rtweekend.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
