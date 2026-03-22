@@ -23,7 +23,7 @@ public:
                 color pixel_color(0, 0, 0);
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, max_depth, world);
+                    pixel_color += ray_color(r, max_depth, world, i);
 
                 }
                 write_color(std::cout, pixel_samples_scale * pixel_color);
@@ -49,7 +49,7 @@ private:
 
         pixel_samples_scale = 1.0 / samples_per_pixel;
 
-        center = point3(0.5, 0.5, 0);
+        center = point3(0, 0, 0);
 
         // Determine viewport dimensions.
         auto focal_length = 1.0;
@@ -90,7 +90,7 @@ private:
         return vec3(random_double() - 0.5, random_double() - 0.5, 0);
     }
 
-    color ray_color(const ray& r, int depth, const hittable& world) const {
+    color ray_color(const ray& r, int depth, const hittable& world, int i) const {
         // If we've exceeded the ray bounce limit, no more light is gathered.
         if (depth <= 0)
             return color(0, 0, 0);
@@ -100,7 +100,14 @@ private:
         if (world.hit(r, interval(0.001, infinity), rec)) {
             //vec3 direction = random_on_hemisphere(rec.normal); // just random (in the right hemisphere)
             vec3 direction = rec.normal + random_unit_vector(); // random with Lambertian distribution
-            return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
+            //return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
+            float gamma_test = 0.1;
+            if (i >= image_width / 5 && i < 2 * image_width / 5) gamma_test = 0.3;
+            if (i >= 2*image_width / 5 && i < 3 * image_width / 5) gamma_test = 0.5;
+            if (i >= 3 * image_width / 5 && i < 4 * image_width / 5) gamma_test = 0.7;
+            else if (i >= 4 * image_width) gamma_test = 0.9;
+            return gamma_test * ray_color(ray(rec.p, direction), depth - 1, world, i); // gamma correction test
+
         }
 
         vec3 unit_direction = unit_vector(r.direction());
