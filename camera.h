@@ -48,7 +48,7 @@ private:
 
         pixel_samples_scale = 1.0 / samples_per_pixel;
 
-        center = point3(0.5, 0.5, 0);
+        center = point3(0.5, 0.5, 2);
 
         // Determine viewport dimensions.
         auto focal_length = 1.0;
@@ -93,7 +93,8 @@ private:
         hit_record rec;
 
         if (world.hit(r, interval(0, infinity), rec)) {
-            return 0.5 * (rec.normal + color(1, 1, 1));
+            vec3 direction = random_on_hemisphere(rec.normal);
+            return 0.5 * ray_color(ray(rec.p, direction), world);
         }
 
         vec3 unit_direction = unit_vector(r.direction());
